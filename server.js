@@ -1,10 +1,27 @@
-import app from "#app";
-import db from "#db/client";
+import express from "express";
+import tracksRouter from "./routes/tracks.js";
+import playlistsRouter from "./routes/playlists.js";
 
-const PORT = process.env.PORT ?? 3000;
+const app = express();
 
-await db.connect();
+app.use(express.json());
 
-app.listen(PORT, () => {
-  console.log(`Listening on port ${PORT}...`);
+// Routers
+app.use("/tracks", tracksRouter);
+app.use("/playlists", playlistsRouter);
+
+// Root route
+app.get("/", (req, res) => {
+  res.send("🎶 Jukebox API is running!");
 });
+
+// Export for tests
+export default app;
+
+// Start server only if not in test mode
+if (process.env.NODE_ENV !== "test") {
+  const PORT = process.env.PORT || 3000;
+  app.listen(PORT, () => {
+    console.log(`🚀 Server running on http://localhost:${PORT}`);
+  });
+}
